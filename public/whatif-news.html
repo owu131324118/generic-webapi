@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5e8">
+  <meta name="description" content="もしもの世界を、イラスト付きの短い架空ニュースに。">
+  <title>もしも号外！— もしもニュースメーカー</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20232c;
+      --muted: #737782;
+      --paper: #fff8ef;
+      --card: #fffefa;
+      --line: #e9e1d6;
+      --orange: #ff7049;
+      --yellow: #ffe477;
+      --blue: #8ed9dc;
+      --navy: #283654;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    .page { width: min(100% - 40px, 1000px); margin: 0 auto; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; min-height: 68px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 900; letter-spacing: .08em; }
+    .brand-mark { display: grid; width: 31px; height: 31px; place-items: center; transform: rotate(-7deg); border-radius: 8px; background: var(--orange); color: white; font-size: 15px; }
+    .mast-note { color: var(--muted); font-size: 11px; }
+    .hero { display: grid; grid-template-columns: 1fr .78fr; align-items: center; gap: 38px; padding: 45px 0 29px; }
+    .eyebrow { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: #c74b32; font-size: 10px; font-weight: 900; letter-spacing: .14em; }
+    .eyebrow::before { width: 21px; height: 3px; background: var(--yellow); content: ""; }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 56px); font-weight: 950; line-height: 1.17; letter-spacing: -.055em; }
+    h1 span { color: var(--orange); }
+    .hero-copy { max-width: 440px; margin: 12px 0 0; color: #5e626d; font-size: 13px; line-height: 1.8; }
+    .fiction-note { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 6px 9px; border: 1px solid #f3d293; border-radius: 5px; background: #fff1cc; color: #75531a; font-size: 10px; font-weight: 800; }
+    .cover-art { position: relative; min-height: 210px; overflow: hidden; border: 2px solid var(--navy); border-radius: 18px 18px 34px 18px; background: #a9e4e3; box-shadow: 7px 7px 0 var(--navy); isolation: isolate; }
+    .cover-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mascot { position: absolute; top: 50%; left: 50%; z-index: 1; font-size: clamp(68px, 10vw, 104px); line-height: 1; filter: drop-shadow(0 7px 0 rgba(40, 54, 84, .15)); transform: translate(-50%, -48%) rotate(-7deg); animation: bob 3.2s ease-in-out infinite; }
+    .cover-stamp { position: absolute; top: 13px; left: 14px; z-index: 2; padding: 6px 9px; transform: rotate(-5deg); border: 2px solid var(--navy); border-radius: 5px; background: var(--yellow); color: var(--navy); font-size: 10px; font-weight: 950; }
+    .cover-caption { position: absolute; right: 12px; bottom: 11px; z-index: 2; padding: 5px 8px; border-radius: 4px; background: var(--navy); color: white; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    @keyframes bob { 50% { transform: translate(-50%, -54%) rotate(4deg); } }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 245px; gap: 15px; align-items: stretch; margin: 8px 0 35px; }
+    .form-panel { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 7px 20px rgba(43, 47, 57, .04); }
+    .panel-title { margin: 0 0 14px; font-size: 14px; font-weight: 900; }
+    .field-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 11px; font-weight: 850; }
+    .field-label small { color: #999ba2; font-size: 9px; font-weight: 600; }
+    input { width: 100%; min-height: 45px; padding: 0 12px; border: 1px solid #dcd8d0; border-radius: 7px; outline: none; background: white; color: var(--ink); font-size: 13px; }
+    input::placeholder { color: #a0a2a7; }
+    input:focus, select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255, 112, 73, .13); }
+    .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 15px; }
+    .sample { padding: 6px 9px; border: 1px solid #e6e1d8; border-radius: 99px; background: #faf7f0; color: #676a73; font-size: 10px; cursor: pointer; transition: .15s ease; }
+    .sample:hover { border-color: #f2a88f; background: #fff0e9; color: #8f3f2d; }
+    .controls { display: flex; align-items: end; gap: 10px; }
+    .style-field { width: 135px; flex: 0 0 auto; }
+    select { width: 100%; min-height: 42px; padding: 0 9px; border: 1px solid #dcd8d0; border-radius: 7px; outline: none; background: white; color: var(--ink); font-size: 11px; }
+    .generate { display: flex; min-height: 43px; flex: 1; align-items: center; justify-content: center; gap: 8px; padding: 0 13px; border: 0; border-radius: 7px; background: var(--orange); color: white; font-size: 12px; font-weight: 900; cursor: pointer; transition: transform .15s, background .15s; }
+    .generate:hover { transform: translateY(-1px); background: #e85a37; }
+    .generate:disabled { opacity: .65; cursor: wait; }
+    .generate.loading .arrow { width: 13px; height: 13px; border: 2px solid #ffffff66; border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; font-size: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .editor-note { display: flex; flex-direction: column; justify-content: space-between; padding: 17px; overflow: hidden; border-radius: 12px; background: var(--navy); color: white; }
+    .editor-note small { color: #a9dfe0; font-size: 9px; font-weight: 900; letter-spacing: .13em; }
+    .editor-note p { margin: 12px 0; font-size: 21px; font-weight: 900; line-height: 1.45; }
+    .editor-note span { align-self: flex-start; padding: 5px 8px; border-radius: 4px; background: var(--yellow); color: var(--navy); font-size: 9px; font-weight: 850; }
+    .error { margin: 11px 0 0; color: #b52e28; font-size: 11px; line-height: 1.5; }
+    .error[hidden], .result[hidden] { display: none; }
+    .loading-status { min-height: 14px; margin: 8px 0 0; color: #81848c; font-size: 9px; }
+    .result { margin: 0 0 48px; padding: clamp(16px, 4vw, 28px); border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 12px 32px rgba(43, 47, 57, .07); }
+    .story-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .fiction-badge { padding: 6px 9px; border-radius: 4px; background: var(--yellow); color: #554214; font-size: 9px; font-weight: 950; letter-spacing: .06em; }
+    .publication { color: #868993; font-size: 9px; font-weight: 800; }
+    .story-cover { display: grid; grid-template-columns: .82fr 1fr; gap: 23px; align-items: center; padding: 20px 0 23px; }
+    .story-art { position: relative; min-height: 205px; overflow: hidden; border: 2px solid var(--navy); border-radius: 14px 14px 26px 14px; background: #a9e4e3; isolation: isolate; }
+    .story-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .story-art .mascot { font-size: 86px; }
+    .story-copy { min-width: 0; }
+    .story-head { margin: 0; font-size: clamp(24px, 4vw, 39px); font-weight: 950; line-height: 1.3; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .subheadline { margin: 8px 0 0; color: #666b76; font-size: 12px; font-weight: 750; line-height: 1.6; }
+    .lead { margin: 13px 0 0; padding: 10px 12px; border-left: 3px solid var(--orange); border-radius: 0 6px 6px 0; background: #fff1e9; color: #414550; font-size: 12px; font-weight: 750; line-height: 1.65; }
+    .story-section { padding-top: 16px; border-top: 1px solid var(--line); }
+    .section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 12px; font-weight: 950; }
+    .section-title span { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 6px; background: var(--yellow); font-size: 12px; }
+    .event-grid, .reactions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 17px; }
+    .event, .reaction { min-width: 0; padding: 12px; border: 1px solid #e8e4dc; border-radius: 8px; background: #fffdf8; }
+    .event-time { display: inline-block; margin-bottom: 5px; color: #c44f37; font-size: 9px; font-weight: 950; }
+    .event-detail { display: block; color: #444853; font-size: 11px; font-weight: 700; line-height: 1.6; }
+    .reaction { background: #f4fbfa; border-color: #d4e9e6; }
+    .reaction blockquote { margin: 0; color: #2e4550; font-size: 13px; font-weight: 850; line-height: 1.6; }
+    .reaction-meta { margin: 7px 0 0; color: #7a8589; font-size: 9px; }
+    .safety-foot { margin: 18px 0 0; padding-top: 11px; border-top: 1px solid var(--line); color: #858892; font-size: 9px; line-height: 1.6; }
+    footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0 24px; border-top: 1px solid var(--line); color: #888b93; font-size: 9px; }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 28px, 560px); }
+      .hero { grid-template-columns: 1fr; gap: 20px; padding: 32px 0 22px; }
+      .cover-art { min-height: 185px; }
+      .workspace { grid-template-columns: 1fr; gap: 10px; }
+      .editor-note { min-height: 105px; }
+      .editor-note p { margin: 7px 0; font-size: 17px; }
+      .story-cover { grid-template-columns: 1fr; gap: 15px; }
+      .story-art { min-height: 210px; }
+    }
+    @media (max-width: 420px) {
+      .mast-note { max-width: 125px; text-align: right; font-size: 9px; }
+      .form-panel { padding: 16px; }
+      .controls { align-items: stretch; flex-direction: column; }
+      .style-field { width: 100%; }
+      .event-grid, .reactions { grid-template-columns: 1fr; }
+      .story-art { min-height: 180px; }
+      .story-art .mascot { font-size: 76px; }
+      footer { flex-direction: column; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">号</span><span>もしも号外！</span></div>
+      <div class="mast-note">想像の世界から、今日のニュース。</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">FICTION NEWS, BIG IMAGINATION</p>
+          <h1 id="page-title">ありえないのに、<br><span>なぜか読みたい。</span></h1>
+          <p class="hero-copy">世界のルールをひとつ変えて、イラスト付きの「もしも号外」をつくろう。</p>
+          <div class="fiction-note"><span aria-hidden="true">✳</span>ぜんぶ架空のニュースです</div>
+        </div>
+        <div class="cover-art" role="img" aria-label="もしもの世界を描くポップなニュースイラスト">
+          <svg viewBox="0 0 500 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="410" cy="43" r="28" fill="#ffe477" />
+            <path d="M0 178Q95 125 187 178T370 174T540 159V260H0Z" fill="#68c6a8" />
+            <path d="M0 199Q112 154 230 199T500 187V250H0Z" fill="#4dad94" />
+            <g fill="#283654"><path d="M38 135h47v70H38zM94 110h52v95H94zM357 122h49v78h-49zM414 91h54v111h-54z"/><path d="M27 135h68v8H27zM86 110h68v8H86zM348 122h68v8h-68zM404 91h74v8h-74z"/></g>
+            <g fill="#ffe477"><path d="M49 154h8v12h-8zm18 0h8v12h-8zm38-23h8v12h-8zm19 0h8v12h-8zm244 9h8v12h-8zm20-28h8v12h-8zm20 0h8v12h-8z"/></g>
+            <path d="M244 31l8 20 22-8-11 21 20 11-23 2-1 23-13-19-20 11 10-21-19-13 23 1z" fill="#fffefa" opacity=".8" />
+          </svg>
+          <span class="mascot" aria-hidden="true">🐈</span>
+          <span class="cover-stamp">号外！</span>
+          <span class="cover-caption">IMAGINATION ON AIR</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="ニュースのテーマ設定">
+        <form class="form-panel" id="newsForm">
+          <h2 class="panel-title">今日の「もしも」は？</h2>
+          <label class="field-label" for="theme">テーマ <small id="characterCount">0 / 120</small></label>
+          <input id="theme" name="theme" maxlength="120" placeholder="例：猫が総理大臣になったら" required>
+          <div class="samples" aria-label="テーマの例">
+            <button class="sample" type="button" data-theme="猫が総理大臣になったら">🐈 猫が総理に</button>
+            <button class="sample" type="button" data-theme="月が毎週水曜日にお休みになったら">🌙 月が定休日に</button>
+            <button class="sample" type="button" data-theme="自動販売機が悩み相談を始めたら">🥤 自販機が相談役</button>
+          </div>
+          <div class="controls">
+            <div class="style-field">
+              <label class="field-label" for="style">ニュースの味つけ</label>
+              <select id="style" name="style">
+                <option value="ほのぼの">ほのぼの</option>
+                <option value="痛快">痛快</option>
+                <option value="しみじみ">しみじみ</option>
+              </select>
+            </div>
+            <button class="generate" id="generateButton" type="submit"><span id="generateLabel">号外をつくる</span><span class="arrow" id="generateArrow" aria-hidden="true">✦</span></button>
+          </div>
+          <p class="loading-status" id="loadingStatus" aria-live="polite"></p>
+          <p class="error" id="errorMessage" role="alert" hidden></p>
+        </form>
+        <aside class="editor-note" aria-label="ニュースの楽しみ方">
+          <small>ONE WHAT-IF, ONE EXTRA!</small>
+          <p>見出しと絵で、<br>世界がひっくり返る。</p>
+          <span>30秒で読める号外</span>
+        </aside>
+      </section>
+
+      <article class="result" id="result" aria-live="polite" hidden>
+        <div class="story-topline">
+          <span class="fiction-badge">✳ 架空ニュース / FICTION</span>
+          <span class="publication">もしも号外！ · 創作記事</span>
+        </div>
+        <div class="story-cover">
+          <div class="story-art" id="storyArt" role="img" aria-label="今回のニュースを描いたイラスト">
+            <svg viewBox="0 0 500 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <circle cx="410" cy="43" r="28" fill="#ffe477" />
+              <path d="M0 178Q95 125 187 178T370 174T540 159V260H0Z" fill="#68c6a8" />
+              <path d="M0 199Q112 154 230 199T500 187V250H0Z" fill="#4dad94" />
+              <g fill="#283654"><path d="M38 135h47v70H38zM94 110h52v95H94zM357 122h49v78h-49zM414 91h54v111h-54z"/><path d="M27 135h68v8H27zM86 110h68v8H86zM348 122h68v8h-68zM404 91h74v8h-74z"/></g>
+              <g fill="#ffe477"><path d="M49 154h8v12h-8zm18 0h8v12h-8zm38-23h8v12h-8zm19 0h8v12h-8zm244 9h8v12h-8zm20-28h8v12h-8zm20 0h8v12h-8z"/></g>
+              <path d="M244 31l8 20 22-8-11 21 20 11-23 2-1 23-13-19-20 11 10-21-19-13 23 1z" fill="#fffefa" opacity=".8" />
+            </svg>
+            <span class="mascot" id="resultMascot" aria-hidden="true">🐈</span>
+            <span class="cover-stamp">号外！</span>
+            <span class="cover-caption">TODAY'S WHAT-IF</span>
+          </div>
+          <div class="story-copy">
+            <h2 class="story-head" id="headline"></h2>
+            <p class="subheadline" id="subheadline"></p>
+            <p class="lead" id="lead"></p>
+          </div>
+        </div>
+        <section class="story-section" aria-labelledby="eventsTitle">
+          <h3 class="section-title" id="eventsTitle"><span aria-hidden="true">⚡</span>世界に起きたこと</h3>
+          <div class="event-grid" id="timeline"></div>
+        </section>
+        <section class="story-section" aria-labelledby="reactionsTitle">
+          <h3 class="section-title" id="reactionsTitle"><span aria-hidden="true">💬</span>現場のひとこと</h3>
+          <div class="reactions" id="reactions"></div>
+        </section>
+        <p class="safety-foot">この記事はAIが生成した架空の創作です。実在の人物・団体・事件とは関係ありません。</p>
+      </article>
+    </main>
+
+    <footer><span>想像のタネから、ちいさな号外。</span><span>ここはフィクション編集部</span></footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('newsForm');
+    const themeInput = document.getElementById('theme');
+    const button = document.getElementById('generateButton');
+    const errorMessage = document.getElementById('errorMessage');
+    const result = document.getElementById('result');
+
+    function mascotFor(theme) {
+      const subjects = [
+        [/猫|ねこ|ネコ/, '🐈'], [/犬|いぬ|イヌ/, '🐕'], [/月|星|惑星/, '🌙'],
+        [/自販機|自動販売機|販売機/, '🥤'], [/パン|ベーカリー/, '🍞'], [/恐竜/, '🦖'],
+        [/ロボット|AI|人工知能/, '🤖'], [/電車|列車|駅/, '🚃'], [/魚|水族館|海/, '🐟'],
+        [/学校|先生|授業/, '🎒'], [/花|植物|森/, '🌷'], [/雪|冬/, '⛄'],
+        [/料理|食べ物|ラーメン|寿司|カレー|食堂/, '🍜'], [/鳥|小鳥|ペンギン/, '🐦'], [/お金|通貨|給料|円/, '💰'],
+        [/雨|傘|台風|天気/, '🌦️'], [/野球|サッカー|スポーツ|運動会/, '⚽'], [/音楽|歌|楽器|ライブ/, '🎸'],
+        [/本|図書館|読書|物語/, '📚'], [/写真|カメラ|映画/, '📷'], [/飛行機|空港|旅行|旅/, '✈️'],
+        [/バス|タクシー|車|道路/, '🚌'], [/お菓子|ケーキ|クッキー|アイス/, '🍰'], [/野菜|果物|りんご|トマト/, '🍎'],
+        [/温泉|風呂|銭湯/, '♨️'], [/城|王様|お姫様|王国/, '🏰'], [/海底|人魚|貝|イルカ/, '🐬'],
+        [/宇宙船|ロケット|火星|宇宙人/, '🚀'], [/時計|時間|カレンダー|曜日/, '⏰'], [/ゲーム|遊び|おもちゃ/, '🎮'],
+        [/畑|農家|米|田んぼ/, '🌾'], [/おばけ|幽霊|妖怪/, '👻'], [/雪だるま|クリスマス|サンタ/, '🎄']
+      ];
+      return subjects.find(([pattern]) => pattern.test(theme))?.[1] || '🛸';
+    }
+
+    function updateMascots() {
+      const mascot = mascotFor(themeInput.value);
+      document.querySelectorAll('.mascot').forEach(el => { el.textContent = mascot; });
+    }
+
+    themeInput.addEventListener('input', () => {
+      document.getElementById('characterCount').textContent = `${themeInput.value.length} / 120`;
+      updateMascots();
+    });
+    document.querySelectorAll('.sample').forEach(sample => {
+      sample.addEventListener('click', () => {
+        themeInput.value = sample.dataset.theme;
+        themeInput.dispatchEvent(new Event('input'));
+        themeInput.focus();
+      });
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      errorMessage.hidden = true;
+      errorMessage.textContent = '';
+      const requestData = { theme: themeInput.value.trim(), style: document.getElementById('style').value };
+      if (!requestData.theme) {
+        showError('テーマを入力してください。');
+        return;
+      }
+
+      setLoading(true, 'ニュースを考えています…');
+      try {
+        const response = await fetch('/api/whatif-news', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestData)
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || '号外をつくれませんでした。');
+        const news = JSON.parse(payload.generatedJson);
+        validateNews(news);
+        renderNews(news);
+        result.hidden = false;
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        showError(error.message || '号外をつくれませんでした。少し待ってからお試しください。');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function validateNews(news) {
+      const fields = ['headline', 'subheadline', 'lead'];
+      const validEvents = Array.isArray(news?.events) && news.events.length === 2
+        && news.events.every(item => item && ['time', 'detail'].every(key => typeof item[key] === 'string' && item[key].trim()));
+      const validReactions = Array.isArray(news?.reactions) && news.reactions.length === 2
+        && news.reactions.every(item => item && ['quote', 'speaker', 'place'].every(key => typeof item[key] === 'string' && item[key].trim()));
+      if (news?.is_fiction !== true || !fields.every(key => typeof news[key] === 'string' && news[key].trim()) || !validEvents || !validReactions) {
+        throw new Error('ニュースの形式が正しくありません。もう一度お試しください。');
+      }
+    }
+
+    function renderNews(news) {
+      document.getElementById('headline').textContent = news.headline;
+      document.getElementById('subheadline').textContent = news.subheadline;
+      document.getElementById('lead').textContent = news.lead;
+
+      const timeline = document.getElementById('timeline');
+      timeline.replaceChildren();
+      news.events.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'event';
+        const time = document.createElement('span');
+        const detail = document.createElement('span');
+        time.className = 'event-time';
+        detail.className = 'event-detail';
+        time.textContent = item.time;
+        detail.textContent = item.detail;
+        card.append(time, detail);
+        timeline.append(card);
+      });
+
+      const reactions = document.getElementById('reactions');
+      reactions.replaceChildren();
+      news.reactions.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'reaction';
+        const quote = document.createElement('blockquote');
+        const meta = document.createElement('p');
+        quote.textContent = `「${item.quote}」`;
+        meta.className = 'reaction-meta';
+        meta.textContent = `${item.speaker} · ${item.place}`;
+        card.append(quote, meta);
+        reactions.append(card);
+      });
+      updateMascots();
+      document.getElementById('storyArt').setAttribute('aria-label', `${themeInput.value}を描いたニュースイラスト`);
+    }
+
+    function setLoading(loading, status = '') {
+      button.disabled = loading;
+      button.classList.toggle('loading', loading);
+      document.getElementById('generateLabel').textContent = loading ? '号外を編集中…' : '号外をつくる';
+      document.getElementById('generateArrow').textContent = loading ? '' : '✦';
+      document.getElementById('loadingStatus').textContent = loading ? status : '';
+    }
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.hidden = false;
+    }
+  </script>
+</body>
+</html>
